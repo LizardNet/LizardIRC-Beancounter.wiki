@@ -190,14 +190,16 @@ Unlike the other acl subcommands, "acl list" requires no specicial permissions t
 
 ### acl grant/revoke/revokeall/delete
 * **Usage:**
-  * acl \<grant|revoke\> roles [*hostmask*] [*role*]
+  * acl \<grant|revoke\> roles [*hostmask-regex*] [*role*]
   * acl \<grant|revoke\> permissions [*role*] [*permission*]
   * acl revokeAll roles [*role*]
   * acl revokeAll permissions [*permission*]
-  * acl delete hostmask [*hostmask*]
+  * acl delete hostmask [*hostmask-regex*]
   * acl delete role [*role*]
 * **Permission needed:** acl
 * **Implemented by:** org.lizardirc.beancounter.security.BreadBasedAccessControl.BreadBasedAccessControlListener
+
+(TODO: Long-form documentation for this)
 
 ## rehash
 * **Usage:** rehash
