@@ -16,7 +16,7 @@ Arguments to commands are space-delimited; however, in general, the final argume
 ## quit
 * **Usage:** quit {[*quit message*]}
 * **Permission needed:** quit
-* **Implemented by:** org.lizardirc.beancounter.QuitListener
+* **Implemented by:** org.lizardirc.beancounter.AdminListener
 
 Disconnects the bot from the IRC network.  The *quit message*, if provided, is given to the IRC server as the quit message, otherwise the default of "Tear in salami" is used.
 
@@ -24,7 +24,6 @@ Disconnects the bot from the IRC network.  The *quit message*, if provided, is g
 * **Usage:** nick [*nickname*]
 * **Permission needed:** nick
 * **Implemented by:** org.lizardirc.beancounter.AdminListener
-* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
 
 Changes the bot's nickname to *nickname* immediately.
 
@@ -32,7 +31,6 @@ Changes the bot's nickname to *nickname* immediately.
 * **Usage:** join [*channel*]
 * **Permission needed:** join
 * **Implemented by:** org.lizardirc.beancounter.AdminListener
-* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
 
 Instructs the bot to join the channel *channel* immediately. The bot will message the channel, indicating who asked it to join.  The bot will remember the channel to be rejoined on next connect (unless it is kicked or parted from the channel).
 
@@ -42,7 +40,6 @@ Instructs the bot to join the channel *channel* immediately. The bot will messag
   * **In private message:** part [*channel*] {[*part message*]}
 * **Permission needed:** part
 * **Implemented by:** org.lizardirc.beancounter.AdminListener
-* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
 
 Instructs the bot to part the channel *channel* immediately. If the command is given in a channel with no arguments, it will part the channel the command was given in. Note that if given in a channel, you still must specify the channel name always if you want the bot to part with a custom message. The part message will always indicate who instructed the bot to part the channel. The bot will forget the channel from the list of channels to be rejoined on next connect (also happens if the bot is kicked from the channel).
 
@@ -52,7 +49,6 @@ Instructs the bot to part the channel *channel* immediately. If the command is g
   * **In private message:** say [*user/channel*] {[*message*]}
 * **Permission needed:** say
 * **Implemented by:** org.lizardirc.beancounter.AdminListener
-* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
 
 Instructs the bot to send the *message* to the given *user* or *channel*. If the command is given in a channel, the command may only target another channel, and if the first argument doesn't appear to be a valid channel name, the bot will target the channel the command was given in. If you wish to target a user directly (i.e., make the bot send a private message), you must give the command in a private message. When given in private message, the first argument (user or channel to target) is not optional.
 
@@ -62,7 +58,6 @@ Instructs the bot to send the *message* to the given *user* or *channel*. If the
   * **In private message:** act [*user/channel*] {[*message*]}
 * **Permission needed:** say
 * **Implemented by:** org.lizardirc.beancounter.AdminListener
-* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
 
 Instructs the bot to act the *message* (analogous to the `/me` command in most IRC clients) to the given *user* or *channel*. If the command is given in a channel, the command may only target another channel, and if the first argument doesn't appear to be a valid channel name, the bot will target the channel the command was given in. If you wish to target a user directly (i.e., make the bot send a private action), you must give the command in a private message. When given in private message, the first argument (user or channel to target) is not optional.
 
@@ -71,7 +66,6 @@ Instructs the bot to act the *message* (analogous to the `/me` command in most I
 * **Usage:** raw [*raw IRC line*]
 * **Permission needed:** raw
 * **Implemented by:** org.lizardirc.beancounter.AdminListener
-* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
 
 Instructs the bot to pass the *raw IRC line* exactly as is to the IRC server. Proper usage of this command requires knowledge of the raw IRC protocol. Caution is advised; misuse of this command can cause undefined behavior in the bot.
 
@@ -207,3 +201,30 @@ Unlike the other acl subcommands, "acl list" requires no specicial permissions t
 * **Implemented by:** org.lizardirc.beancounter.Listeners
 
 Reloads all listeners. Usually only useful when debugging after hotswapping a classfile.
+
+## seen
+* **Usage:** seen [*nickname*]
+* **Permission needed:** *(none)*
+* **Implemented by:** org.lizardirc.beancounter.UserLastSeenListener.UserLastSeenCommandListener
+* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
+
+Queries the bot to ask when is the last time it saw *nickname* speak in a channel the bot tracks.  Tracked channels include all public channels (i.e., without the "secret" channel mode, usually +s, set) that haven't been explicitly untracked using the "cfgseen" command (see below).
+
+## cfgseen
+### cfgseen istracked
+* **Usage: In channel only:** cfgseen istracked
+* **Permission needed:** *(none)*
+* **Implemented by:** org.lizardirc.beancounter.UserLastSeenListener.UserLastSeenCommandListener
+* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
+
+The "cfgseen istracked" command allows anyone to determine if the channel the command was issued in is tracked for the purposes of the "seen" command.  The command will tell you if the channel is listed on the "do not track" list, and/or if it is untracked because it is marked secret (usually channel mode +s).  Note that this command does not work in private messages, and will only tell you the status of the channel the command is given in; in this way, the bot protects secret/untracked channels from being exposed.
+
+### cfgseen track/notrack/list
+* **Usage:**
+  * cfgseen \<track|notrack\> [*channel*]
+  * cfgseen list
+* **Permission needed:** cfgseen
+* **Implemented by:** org.lizardirc.beancounter.UserLastSeenListener.UserLastSeenCommandListener
+* **Note: The commit that provides this command is still awaiting review and has not yet been merged.**
+
+These commands allow an authorized user to add ("cfgseen notrack") or remove ("cfgseen track") a channel from the "do not track" list for the "seen" command.  They also allow an authorized user to get the entire list of untracked channels.  The list action is limited to authorized users to protect the privacy of channels on the list; likewise, caution is advised when using these commands in a channel, but they may be used in a channel or in private message.  Note that the "cfgseen list" command will *not* list channels that are untracked because they are marked as secret (channel mode +s usually); it only lists channels added using the "cfgseen notrack" command.
